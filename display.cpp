@@ -6,7 +6,7 @@
 #endif
 #include <windows.h>
 #include <GL/gl.h>
-
+#include <iostream>
 #include <algorithm>
 #include <stdexcept>
 
@@ -47,7 +47,7 @@ void uploadTexture(const Matrix &m, const Bounds &b) {
     std::size_t i = 0;
     for (int r = b.firstRow; r <= b.lastRow; ++r)
         for (int c = b.firstCol; c <= b.lastCol; ++c, i += 3)
-            if (m.at(r, c)) rgb[i] = 255;
+            if (m.at(r, c)) rgb[i] = 256;
 
     GLuint texture;
     glGenTextures(1, &texture);

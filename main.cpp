@@ -1,4 +1,4 @@
-#include <mpi.h>
+//#include <mpi.h>
 
 #include <exception>
 #include <iostream>
@@ -10,24 +10,31 @@
 
 // Utilizare: Procedural_Generation [threads|mpi]   (implicit: threads)
 int main(int argc, char **argv) {
-    MPI_Init(&argc, &argv);
-    int rank;
-    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    //MPI_Init(&argc, &argv);
+    int rank=0;
+    //MPI_Comm_rank(MPI_COMM_WORLD, &rank);
 
     const std::string mode = argc > 1 ? argv[1] : "threads";
     if (mode != "threads" && mode != "mpi") {
         if (rank == 0) std::cerr << "Utilizare: Procedural_Generation [threads|mpi]\n";
-        MPI_Finalize();
+        //MPI_Finalize();
         return 1;
     }
 
-    Matrix matrix(Matrix::MAX_SIZE, Matrix::MAX_SIZE);
+    //Matrix matrix(Matrix::MAX_SIZE, Matrix::MAX_SIZE);
+    Matrix matrix(10, 7);
     if (mode == "mpi")
         generateMpi(matrix);
     else if (rank == 0)
         generateThreads(matrix);
 
-    MPI_Finalize();
+    for (int i=0;i<matrix.rows;i++) {
+        for (int j=0;j<matrix.cols;j++)
+            printf("%d ",matrix.at(i,j));
+        printf("\n");
+    }
+
+    //MPI_Finalize();
 
     if (rank == 0) {
         try {
