@@ -1,7 +1,10 @@
 #pragma once
 #include <cstdint>
+#include <cstdio>
 #include <stdexcept>
 #include <vector>
+
+#include "config.h"
 
 // Matrice de 0/1, stocata contiguu pe linii, ca sa poata fi trimisa direct prin MPI.
 struct Matrix {
@@ -13,7 +16,7 @@ struct Matrix {
 
     Matrix(int rows, int cols)
         : rows(rows), cols(cols), data(static_cast<std::size_t>(rows) * cols + 1, 0) {
-        printf("Matricea initializata cu %d linii si %d coloane\n",rows,cols);
+        if (verbose) printf("Matricea initializata cu %d linii si %d coloane\n",rows,cols);
     }
     void set(int r, int c,int val) {
         data[index(r,c)] = val;

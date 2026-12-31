@@ -7,4 +7,4 @@
 //   inaltime patrat = inaltime viewport / (ultima linie rosie   - prima + 1)
 // Blocheaza pana la inchiderea ferestrei (X sau Esc).
 // Arunca std::invalid_argument daca matricea nu are intre 1x1 si 1000x1000.
-void display(const Matrix &matrix, int windowWidth = 1000, int windowHeight = 1000);
+void display(Matrix &matrix, int windowWidth = 1000, int windowHeight = 1000);

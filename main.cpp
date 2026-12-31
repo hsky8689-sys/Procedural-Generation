@@ -1,9 +1,11 @@
 //#include <mpi.h>
 
+#include <cstdio>
 #include <exception>
 #include <iostream>
 #include <string>
 
+#include "config.h"
 #include "display.h"
 #include "generator.h"
 #include "matrix.h"
@@ -22,16 +24,18 @@ int main(int argc, char **argv) {
     }
 
     //Matrix matrix(Matrix::MAX_SIZE, Matrix::MAX_SIZE);
-    Matrix matrix(10, 7);
+    Matrix matrix(20, 20);
     if (mode == "mpi")
         generateMpi(matrix);
     else if (rank == 0)
         generateThreads(matrix);
 
-    for (int i=0;i<matrix.rows;i++) {
-        for (int j=0;j<matrix.cols;j++)
-            printf("%d ",matrix.at(i,j));
-        printf("\n");
+    if (verbose) {
+        for (int i=0;i<matrix.rows;i++) {
+            for (int j=0;j<matrix.cols;j++)
+                printf("%d ",matrix.at(i,j));
+            printf("\n");
+        }
     }
 
     //MPI_Finalize();

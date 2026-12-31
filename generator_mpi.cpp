@@ -1,4 +1,5 @@
 #include "generator.h"
+#include "config.h"
 
 #include <mpi.h>
 

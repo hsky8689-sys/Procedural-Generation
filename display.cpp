@@ -35,10 +35,13 @@ Bounds findBounds(const Matrix &m) {
 }
 
 struct View {
+    Matrix &matrix;
     Bounds bounds;
     HDC dc = nullptr;
     int width = 0;
     int height = 0;
+public:
+    View(Matrix& matrix,Bounds bounds,HDC dc):matrix(matrix),bounds(bounds),dc(dc) {}
 };
 
 // O celula = un texel. E mult mai rapid decat pana la 1.000.000 de patrate separate.
@@ -47,7 +50,7 @@ void uploadTexture(const Matrix &m, const Bounds &b) {
     std::size_t i = 0;
     for (int r = b.firstRow; r <= b.lastRow; ++r)
         for (int c = b.firstCol; c <= b.lastCol; ++c, i += 3)
-            if (m.at(r, c)) rgb[i] = 256;
+            if (m.at(r, c)) rgb[i] = 255;
 
     GLuint texture;
     glGenTextures(1, &texture);
@@ -84,6 +87,35 @@ void draw(const View &v) {
         glTexCoord2f(1, 1); glVertex2f(right, bottom);
         glTexCoord2f(0, 1); glVertex2f(0, bottom);
         glEnd();
+
+        const Matrix& matrix = v.matrix;
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(0,0,0);
+        glLineWidth(3);
+        glBegin(GL_LINES);
+        for (int r=0;r<matrix.rows;r++)
+            for (int c=0;c<matrix.cols;c++) {
+                GLfloat x1,y1,x2,y2;
+                // din celula matrix[i][j] , verificam east si nord doar,sa nu desenam de 2 ori ceva
+                if (c>0 && matrix.at(r,c)!=matrix.at(r,c-1)) {
+                    x1 = static_cast<float>(c-1) * cellWidth;
+                    y1 = static_cast<float>(r) * cellHeight;
+                    x2 = static_cast<float>(c-1) * cellWidth;
+                    y2 = static_cast<float>(r-1) * cellHeight;
+                    glVertex2f(x1,y1);
+                    glVertex2f(x2,y2);
+                }
+                if (r>0 && matrix.at(r,c)!=matrix.at(r-1,c)) {
+                    x1 = static_cast<float>(c-1) * cellWidth;
+                    y1 = static_cast<float>(r-1) * cellHeight;
+                    x2 = static_cast<float>(c) * cellWidth;
+                    y2 = static_cast<float>(r-1) * cellHeight;
+                    glVertex2f(x1,y1);
+                    glVertex2f(x2,y2);
+                }
+            }
+        glEnd();
+        glEnable(GL_TEXTURE_2D);
     }
     SwapBuffers(v.dc);
 }
@@ -117,7 +149,7 @@ LRESULT CALLBACK windowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 
 } // namespace
 
-void display(const Matrix &matrix, int windowWidth, int windowHeight) {
+void display(Matrix &matrix, int windowWidth, int windowHeight) {
     if (matrix.rows < 1 || matrix.cols < 1 ||
         matrix.rows > Matrix::MAX_SIZE || matrix.cols > Matrix::MAX_SIZE)
         throw std::invalid_argument("display: matricea trebuie sa fie intre 1x1 si 1000x1000");
@@ -145,7 +177,7 @@ void display(const Matrix &matrix, int windowWidth, int windowHeight) {
                                   nullptr, nullptr, instance, nullptr);
     if (!window) throw std::runtime_error("display: nu pot crea fereastra");
 
-    View view{findBounds(matrix), GetDC(window)};
+    View view(matrix,findBounds(matrix),GetDC(window));
 
     PIXELFORMATDESCRIPTOR pfd{};
     pfd.nSize = sizeof(pfd);
